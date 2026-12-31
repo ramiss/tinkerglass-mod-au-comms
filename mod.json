@@ -2,7 +2,7 @@
   "schema": 3,
   "id": "ramiss_au_comms",
   "name": "AU Comms",
-  "version": "0.16.3",
+  "version": "0.16.4",
   "summary": "Messages between the goggles and a DJI O4 Air Unit that runs free04, for other mods to use. Shows the air unit's CPU, memory, storage, radio delay and recording file name live.",
   "description": "The goggles' end of free04. Install free04 on an O4 Air Unit (Pro or standard) first. Then mods on the goggles can talk to mods on the air unit: messages both ways, live data and the orientation of the air unit's camera. You decide how much of the video's bandwidth they may use together and which mod goes first. Nothing is sent in Race Mode unless you allow it.",
   "authors": [{ "name": "RichardFPV", "github": "https://github.com/ramiss" }],

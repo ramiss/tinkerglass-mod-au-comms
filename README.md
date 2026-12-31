@@ -8,7 +8,8 @@ AU Comms connects the goggles to a DJI O4 Air Unit (Pro or standard / lite) that
 
 You get:
 
-*   the air unit's CPU, memory, storage, radio delay, model, gyro chip and recording file name, live on a card,
+*   the air unit's CPU, memory, storage, temperature, radio delay and recording file name, live on a card,
+*   which air unit it is: model, type of its gyro chip, and whether it is in low power mode,
 *   the orientation of the air unit's camera, 1000 times a second, for any mod on the goggles,
 *   messages both ways between your own mods on the goggles and on the air unit,
 *   control over how much of the video's bandwidth all of them may use together, and which goes first.
@@ -41,7 +42,7 @@ More → tinkerglass → Mods → AU Comms, or the mod's page in the web app. Al
 
 What a percentage is in kbps depends on the radio: 3 % is about 290 kbps in low power mode and up to 3200 kbps at full power.
 
-**Low power mode is not low latency.** The gyro and all messages are fastest once the air unit transmits at full power.
+**Low power mode is not low latency.** The gyro and all messages are fastest once the air unit transmits at full power. While it is in low power mode, the full card says that the bandwidth will increase.
 
 ### The mod's pages
 
