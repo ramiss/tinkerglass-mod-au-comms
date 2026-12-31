@@ -45,8 +45,8 @@ What a percentage is in kbps depends on the radio: 3 % is about 290 kbps in low 
 
 ### The mod's pages
 
-*   **AU Comms mods**: every mod on both ends in your order, with what it sends and needs, and a switch. Left and right move a mod. The allowable bandwidth is shared out from the top, and a line shows where it is used up.
-*   **Camera gyro**: the camera's orientation, and how old it is when a mod gets it. It can save the orientations to a file.
+*   **Mod Priority**: every mod on both ends in your order, with what it sends and needs, and a switch. Left and right move a mod. The allowable bandwidth is shared out from the top, and a line shows where it is used up.
+*   **Cam Gyro Diag**: the camera's orientation, up to 20 times a second, and how old it is when a mod gets it. It can save the orientations to a file.
 *   **Place the small card**: moves the small card while you see it.
 
 ### Good to know
@@ -87,7 +87,7 @@ The mod is a preload library in `dji_glasses`. It answers one extra command (7e/
 | Goggles | Air unit | Status |
 | --- | --- | --- |
 | Goggles 3 (`zv902`), 01.00.1600 | O4 Air Unit Pro, 01.00.0800 | **Tried**, as `au_communication`: live readings, the full card, camera gyro, Race Mode, the priority list, the speed test |
-| Goggles 3 (`zv902`), 01.00.1600 | O4 Air Unit (standard / lite) | **Not tried yet** |
+| Goggles 3 (`zv902`), 01.00.1600 | O4 Air Unit (standard / lite), 01.00.0500 | **Tried**: messages both ways and live readings, also while recording, and camera gyro |
 
 Messages between two mods of your own have run on a PC with a made-up radio only. This is alpha software. See tinkerglass' [safety notes](https://github.com/tinkerglass-org/tinkerglass/blob/main/docs/safety.md): tap Back during power-on to start without mods.
 

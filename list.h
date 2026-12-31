@@ -23,7 +23,7 @@ typedef struct { char name[F4M_NAME]; int g, o, need, last; } list_mod;
 typedef struct { int n, lim; list_mod m[LIST_MAX]; } mod_list;
 
 /* Part of AU Comms: these have no TinkerGlass mod of their own, only a switch in our list. Any other name is shown as it is */
-static const char *const LIST_CORE[][2] = { { "au_stats", "AU Stats" }, { "recname", "Recording name" }, { "au_gyro", "Camera gyro" } };
+static const char *const LIST_CORE[][2] = { { "au_stats", "AU Stats" }, { "recname", "Recording name" }, { "au_gyro", "Camera gyro" }, { "gyro_test", "Cam Gyro Diag" } };
 static const int LIST_USES[] = { 340, 20, 14000 };      /* bytes per second, until it was measured here */
 static inline int list_core(const char *name) { for (int i = 0; i < (int)(sizeof LIST_CORE / sizeof *LIST_CORE); i++) if (!strcmp(LIST_CORE[i][0], name)) return i; return -1; }
 static inline const char *list_label(const char *name) { int i = list_core(name); return i < 0 ? name : LIST_CORE[i][1]; }

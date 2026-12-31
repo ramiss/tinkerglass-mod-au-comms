@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later
- * Camera gyro: values and delay. A program of its own that reads the gyro as any other mod would (f4/au_gyro.h), so the
+ * Cam Gyro Diag: values and delay. A program of its own that reads the gyro as any other mod would (f4/au_gyro.h), so the
  * delay it shows is the whole way: from the motion chip's time to a mod on the goggles. */
 #include "tgc.h"
 #include "tg_ui.h"
@@ -53,28 +53,32 @@ int main(int c, char **v_) {
     if (c > 1 && !strcmp(v_[1], "save")) return saver();
     tg_ui *ui = tg_ui_open_popup("ramiss_au_comms"); if (!ui) return 1;
     tg_ui_load_palette(ui); pthread_t t; if (pthread_create(&t, NULL, reader, NULL)) return 1;
-    int64_t logged = us(), was_at = logged; unsigned was = 0; int rate = 0; int64_t began = 0;
+    int64_t logged = us(), was_at = logged; unsigned was = 0; int rate = 0; int64_t began = 0, counted = 0; int draw_ms = 0;
     for (;;) {
-        static int age[RING], took[RING]; char v[10][60] = { "" }; au_gyro g; float w[3]; pthread_mutex_lock(&mu); int k = n < 1000 ? (int)n : 1000; for (int i = 0; i < k; i++) { age[i] = R[(n - 1 - i) % RING].age; took[i] = R[(n - 1 - i) % RING].took; }      /* the last 5 s */
+        /* the orientation at every drawing; the numbers about the delay twice a second, or nobody could read them */
+        static int age[RING], took[RING], k; static char v[10][60]; int64_t top = us(); const int count = !k || top - counted >= 500000; if (count) counted = top;
+        au_gyro g; float w[3]; pthread_mutex_lock(&mu); if (count) k = n < 1000 ? (int)n : 1000; if (count) for (int i = 0; i < k; i++) { age[i] = R[(n - 1 - i) % RING].age; took[i] = R[(n - 1 - i) % RING].took; }      /* the last 5 s */
         g = G; memcpy(w, turn, sizeof w); unsigned total = n; int64_t at = heard, now = us(); f4link_status l = L; pthread_mutex_unlock(&mu);
         if (now - was_at >= 1000000) { rate = (int)((total - was) * 1000000LL / (now - was_at)); was = total; was_at = now; }
-        int live = at && now - at < 1000000; qsort(age, (size_t)k, sizeof *age, up_to); qsort(took, (size_t)k, sizeof *took, up_to);
+        int live = at && now - at < 1000000; if (count) { qsort(age, (size_t)k, sizeof *age, up_to); qsort(took, (size_t)k, sizeof *took, up_to); } if (!live) memset(v, 0, sizeof v);
         const char *st = live ? "Live" : !__atomic_load_n(&linked, __ATOMIC_RELAXED) ? "AU Comms is not running" : !strcmp(l.why, "race") ? "Off in Race Mode" : !strcmp(l.why, "user") ? "Messages are off" : !strcmp(l.why, "silent") ? "No messages from air unit" : !strcmp(l.why, "wait") ? "Starting in Race Mode" : l.up != 1 ? "Air unit not connected" : "Waiting for the gyro";
         const char *tip = live ? NULL : !strcmp(l.why, "race") ? "Race Mode is on, so messages are off on purpose.\nTo change it: AU Comms,\nEnable during Race Mode" : !strcmp(l.why, "wait") ? "Race Mode is on, and you enabled messages.\nWaiting for the air unit. If this stays,\nturn Race Mode off once" : !strcmp(l.why, "user") ? "Off on purpose: allowable bandwidth is 0 %, or this page\nis switched off in the priority list" : !strcmp(l.why, "silent") ? "An air unit is connected, but sends no messages.\nIs free04 installed and switched on there?" : NULL;
-        if (live && k) {
+        if (live && k && (count || !*v[0])) {
             snprintf(v[0], 60, "%d.%d ms", age[k / 2] / 1000, age[k / 2] % 1000 / 100); snprintf(v[1], 60, "%d.%d to %d.%d ms", age[0] / 1000, age[0] % 1000 / 100, age[k - 1] / 1000, age[k - 1] % 1000 / 100);
             snprintf(v[2], 60, "%d.%d ms", age[k * 99 / 100] / 1000, age[k * 99 / 100] % 1000 / 100); snprintf(v[3], 60, "+/- %d.%d ms", (int)g.live.clock_us / 1000, (int)g.live.clock_us % 1000 / 100);
             snprintf(v[4], 60, "%d a second, %d in each", rate, g.n); snprintf(v[5], 60, "%u", g.missed);
+        }
+        if (live && g.n) {
             const float *q = g.s[g.n - 1].q; snprintf(v[6], 60, "%.3f  %.3f  %.3f  %.3f", q[0], q[1], q[2], q[3]); snprintf(v[7], 60, "%.0f  %.0f  %.0f degrees/s", w[0] * 57.3f, w[1] * 57.3f, w[2] * 57.3f); snprintf(v[8], 60, "%u", g.frame);
         }
         static const char *const name[] = { "Reaches a mod after", "Fastest to slowest, last 5 s", "99 of 100 within", "Uncertainty of these times", "Messages", "Missing readings", "Orientation w x y z", "Turning", "Video frame" };
         tg_ui_item it[10]; char sn[60]; int z = 0; char tb[200], *ln; snprintf(tb, sizeof tb, "%s", tip ? tip : ""); if (tip) for (ln = strtok(tb, "\n"); ln; ln = strtok(NULL, "\n")) it[z++] = (tg_ui_item){ .kind = TG_ITEM_ROW, .label = ln }; else for (; z < 9; z++) it[z] = (tg_ui_item){ .kind = TG_ITEM_ROW, .label = name[z], .value = *v[z] ? v[z] : "-" };
         int sv = saving(); if (sv >= 0) began = 0;
         if (!tip || sv >= 0) { if (sv >= 0) snprintf(sn, sizeof sn, "%d values. Goes on when closed, max %d s", sv, save_s()); else if (began) snprintf(sn, sizeof sn, now - began > 4000000 ? "Could not write the file" : "Starting"); else snprintf(sn, sizeof sn, "OK to save the next %d s", save_s()); it[z++] = (tg_ui_item){ .kind = TG_ITEM_ROW, .label = sv >= 0 ? "Saving" : "Save to a file", .value = sn }; }
-        static const tg_ui_tab tab = { .label = "Gyro" }; tg_ui_screen s = { .tabs = &tab, .ntabs = 1, .focus = 1, .dim_rail = 1, .head = { .title = "Camera gyro", .status = st }, .items = it, .n = z, .scroll = 1, .hint = tip || sv >= 0 ? "BACK  close" : "OK  save   ·   BACK  close" };
+        static const tg_ui_tab tab = { .label = "Gyro" }; tg_ui_screen s = { .tabs = &tab, .ntabs = 1, .focus = 1, .dim_rail = 1, .head = { .title = "Cam Gyro Diag", .status = st }, .items = it, .n = z, .scroll = 1, .hint = tip || sv >= 0 ? "BACK  close" : "OK  save   ·   BACK  close" };
         tg_ui_pane(ui, &s); tg_ui_present(ui);
-        if (live && k && now - logged >= 5000000) { logged = now; tgc_log('I', "gyro_test", "age at a mod, us: min %d median %d p99 %d max %d; of it until AU Comms: median %d p99 %d max %d; clock +-%u; %d/s, %d each, missing %u readings, lost on the radio %u messages, frame %u", age[0], age[k / 2], age[k * 99 / 100], age[k - 1], took[k / 2], took[k * 99 / 100], took[k - 1], g.live.clock_us, rate, g.n, g.missed, g.live.lost, g.frame); }
-        int key = tg_ui_key(ui, 500); if (key == TG_UI_OK && !tip && sv < 0 && (!began || now - began > 4000000)) { began = now; save(); }
+        if (live && k && count && now - logged >= 5000000) { logged = now; tgc_log('I', "gyro_test", "age at a mod, us: min %d median %d p99 %d max %d; of it until AU Comms: median %d p99 %d max %d; clock +-%u; %d/s, %d each, missing %u readings, lost on the radio %u messages, frame %u", age[0], age[k / 2], age[k * 99 / 100], age[k - 1], took[k / 2], took[k * 99 / 100], took[k - 1], g.live.clock_us, rate, g.n, g.missed, g.live.lost, g.frame); }
+        draw_ms = (int)((us() - top) / 1000); int key = tg_ui_key(ui, draw_ms > 45 ? draw_ms : 50 - draw_ms > 20 ? 50 - draw_ms : 20);      /* up to 20 a second, and never busy for more than half of the time */ if (key == TG_UI_OK && !tip && sv < 0 && (!began || now - began > 4000000)) { began = now; save(); }
         if (key == TG_UI_BACK || key == TG_UI_EXIT) break;
     }
     tg_ui_close(ui); return 0;

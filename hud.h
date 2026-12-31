@@ -26,6 +26,7 @@ typedef struct {
     char limits[64]; int testing;               /* the speed test's last line; it runs */
     int model, gyro;                            /* DJI's numbers: 5305 = O4 Air Unit Pro, 530 = O4 Air Unit, 0 = unknown; kind of gyro chip, 0 = unknown */
     char gyro_chip[20];                         /* its name, empty = unknown */
+    int low;                                    /* 1 = low power mode, as DJI says on the air unit (AU Stats 0.4.0 or newer) */
     int recording; char file[128];
     int n; uint8_t h_cpu[HUD_HIST]; uint16_t h_rtt[HUD_HIST]; int h_out[HUD_HIST], h_cap[HUD_HIST];     /* oldest first */
 } hud_in;
@@ -65,6 +66,7 @@ static inline void hud_parse(hud_in *in, const char *t) {
     if (hud_pair(t, "mem", v) == 2) memcpy(in->mem, v, sizeof v);
     if (hud_pair(t, "data", v) == 2) memcpy(in->data, v, sizeof v);
     if (hud_pair(t, "rec", v) == 2 || hud_pair(t, "reclast", v) == 2) memcpy(in->rec, v, sizeof v);
+    in->low = hud_pair(t, "lowpower", v) > 0 && v[0] == 1;
     if (hud_pair(t, "model", v) > 0) in->model = v[0];
     if (hud_pair(t, "gyro", v) > 0) in->gyro = v[0];
     const char *g = strstr(t, "gyro_chip="); if (g) { char w[20]; if (sscanf(g + 10, "%19[A-Za-z0-9-]", w) == 1) strcpy(in->gyro_chip, w); }
@@ -160,7 +162,7 @@ static inline void hud_draw(uint32_t *p, const hud_in *in, const hud_colors *c, 
     else if (in->need && !in->testing) { char r[24]; kbps(r, sizeof r, in->need_bps); if (in->need_bps > 0) snprintf(s, sizeof s, "%s needs %s: set %d%%", in->by, r, in->need); else snprintf(s, sizeof s, "%s needs more: set %d%%", in->by, in->need); hud_text(p, small, 24, y + 29, s, c->warn); }
     else if (*in->limits) hud_text(p, small, 24, y + 29, in->limits, in->testing ? c->warn : c->text);
     else { if (in->used >= 0) { char r[24], q[24]; kbps(r, sizeof r, in->used_bps); kbps(q, sizeof q, in->room_bps); snprintf(s, sizeof s, "Using %s of %s allowable", r, q); } else strcpy(s, "Using: -"); hud_text(p, small, 24, y + 29, s, in->used > 90 ? c->warn : c->muted); }
-    hud_text(p, small, 24, y + 62, "Bandwidth allotment will increase", c->muted); hud_text(p, small, 24, y + 90, "greatly once at full power.", c->muted);
+    if (in->low) hud_text(p, small, 24, y + 62, "Bandwidth allotment will increase", c->muted), hud_text(p, small, 24, y + 90, "greatly once at full power.", c->muted);
     if (in->recording && *in->file) {
         for (int j = -8; j <= 8; j++) for (int i = -8; i <= 8; i++) { float d = 7.5f - sqrtf((float)(i * i + j * j)); if (d > 0) hud_px(p, 32 + i, y + 14 + j, c->bad, d >= 1 ? 255 : (unsigned)(d * 255)); }
         const char *f = strrchr(in->file, '/'); f = f ? f + 1 : in->file; hud_text(p, small, 50, y, f, c->text);

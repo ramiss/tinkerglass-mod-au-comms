@@ -63,9 +63,9 @@ static void draw(tg_ui *ui, int sel, const char *note) {
         it[n++] = (tg_ui_item){ .kind = TG_ITEM_TOGGLE, .label = name[i], .detail = d[i], .value = p->off ? "0" : "1" };
     }
     if (!n) it[n++] = (tg_ui_item){ .kind = TG_ITEM_NOTE, .label = live ? "No mod uses the link at the moment." : "AU Comms is not running." };
-    if (live && L.lim > 0) { rate(a, sizeof a, need); rate(b, sizeof b, L.lim); snprintf(status, sizeof status, "All together %s, allowable %s", a, b); } else if (live) snprintf(status, sizeof status, "Air unit not connected");
+    if (live && L.lim > 0) { rate(a, sizeof a, need); rate(b, sizeof b, L.lim); snprintf(status, sizeof status, "%s of %s", a, b); } else if (live) snprintf(status, sizeof status, "Air unit not connected");
     static const tg_ui_tab tab = { .label = "Mods" };
-    tg_ui_screen s = { .tabs = &tab, .ntabs = 1, .focus = 1, .dim_rail = 1, .head = { .title = "Priority", .status = status, .note = note, .note_failed = note != NULL }, .items = it, .n = n, .sel = at, .hint = "LEFT  higher   ·   RIGHT  lower   ·   BACK  close" };
+    tg_ui_screen s = { .tabs = &tab, .ntabs = 1, .focus = 1, .dim_rail = 1, .head = { .title = "Mod Priority", .status = status, .note = note, .note_failed = note != NULL }, .items = it, .n = n, .sel = at, .hint = "LEFT  higher   ·   RIGHT  lower   ·   BACK  close" };
     tg_ui_pane(ui, &s); tg_ui_present(ui);
 }
 int main(void) {

@@ -2,7 +2,7 @@
   "schema": 3,
   "id": "ramiss_au_comms",
   "name": "AU Comms",
-  "version": "0.15.0",
+  "version": "0.16.3",
   "summary": "Messages between the goggles and a DJI O4 Air Unit that runs free04, for other mods to use. Shows the air unit's CPU, memory, storage, radio delay and recording file name live.",
   "description": "The goggles' end of free04. Install free04 on an O4 Air Unit (Pro or standard) first. Then mods on the goggles can talk to mods on the air unit: messages both ways, live data and the orientation of the air unit's camera. You decide how much of the video's bandwidth they may use together and which mod goes first. Nothing is sent in Race Mode unless you allow it.",
   "authors": [{ "name": "RichardFPV", "github": "https://github.com/ramiss" }],
@@ -28,8 +28,8 @@
     "shows a small card with the air unit's live readings over the picture (it takes no buttons; other mods' overlay cards, such as the bookmark message, wait meanwhile)"
   ],
   "build": { "preload": { "src": ["link.c", "f4/*.c"], "libs": ["dl", "m"] }, "bins": { "link_mods": { "src": ["mods_ui.c"], "use": ["ui"] }, "gyro_test": { "src": ["gyro_test.c"], "use": ["ui"], "libs": ["m"] }, "place_card": { "src": ["place.c"], "use": ["ui"], "libs": ["m"] } } },
-  "menu": [{ "label": "AU Comms mods", "subtitle": "Which mods go first when the bandwidth is short", "run": "link_mods", "kind": "app", "page_label": "Priority of the mods", "priority": 300 },
-    { "label": "Camera gyro", "subtitle": "Shows the camera's orientation and how old it is when a mod gets it", "run": "gyro_test", "kind": "app", "page_label": "Camera gyro", "priority": 301 },
+  "menu": [{ "label": "Mod Priority", "subtitle": "Which mods go first when the bandwidth is short", "run": "link_mods", "kind": "app", "page_label": "Mod Priority", "priority": 300 },
+    { "label": "Cam Gyro Diag", "subtitle": "Shows the camera's orientation and how old it is when a mod gets it", "run": "gyro_test", "kind": "app", "page_label": "Cam Gyro Diag", "priority": 301 },
     { "label": "Place the small card", "subtitle": "Shows the card at the bottom of the screen while you move it", "run": "place_card", "kind": "app", "page_label": "Place the small card", "priority": 302 }],
   "config": {
     "enabled": { "type": "bool", "label": "Link", "default": true, "help": "Off: the command is not registered. Takes effect at the next start." },
