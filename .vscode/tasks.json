@@ -1,0 +1,79 @@
+{
+  // Goggles tasks: Terminal > Run Task (or Ctrl+Shift+P, "Tasks: Run Task"). Each one runs
+  // tools/goggles.ps1, which checks this PC, the goggles and GitHub first and asks Yes/No before
+  // anything changes on the goggles. The tinkerglass checkout is found beside this repository,
+  // or set TINKERGLASS_DIR.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Goggles: Upload (dev push)",
+      "detail": "Install this checkout's build with the working tree's platform: review, Yes/No, install. \"Roll back\" undoes it.",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/goggles.ps1", "-Action", "Push"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Goggles: Upload (Install)",
+      "detail": "Install the mod's release ZIP with the platform alone: builds, review, Yes/No, install.",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/goggles.ps1", "-Action", "Install"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Goggles: Roll back",
+      "detail": "Swap back to the version installed before (tg rollback). One Yes/No.",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/goggles.ps1", "-Action", "Rollback"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Goggles: Logs",
+      "detail": "Follow this mod's log on the goggles. End it with Ctrl+C (not the bin icon), so adb stops after.",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/goggles.ps1", "-Action", "Logs"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Goggles: Stop adb",
+      "detail": "Stop the adb server, e.g. after a task was ended with the bin icon, so the web app can connect.",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/goggles.ps1", "-Action", "StopAdb"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": false, "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "GitHub: Publish release",
+      "detail": "Checks, then Yes/No: push main and wait for CI; Yes/No: tag v<mod.json version> so CI publishes and announces the release.",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/release.ps1"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "TinkerGlass: Pin CI to stable",
+      "detail": "Shows which tinkerglass can install a release; Yes/No: move ci.yml's pin and mod.json's sdk to the latest stable release (local files only).",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/platform.ps1", "-Action", "Pin"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    }
+  ]
+}

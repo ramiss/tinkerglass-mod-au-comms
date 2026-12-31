@@ -1,0 +1,48 @@
+{
+  "schema": 3,
+  "id": "ramiss_au_comms",
+  "name": "AU Comms",
+  "version": "0.15.0",
+  "summary": "Messages between the goggles and a DJI O4 Air Unit that runs free04, for other mods to use. Shows the air unit's CPU, memory, storage, radio delay and recording file name live.",
+  "description": "The goggles' end of free04. Install free04 on an O4 Air Unit (Pro or standard) first. Then mods on the goggles can talk to mods on the air unit: messages both ways, live data and the orientation of the air unit's camera. You decide how much of the video's bandwidth they may use together and which mod goes first. Nothing is sent in Race Mode unless you allow it.",
+  "authors": [{ "name": "RichardFPV", "github": "https://github.com/ramiss" }],
+  "license": "AGPL-3.0-or-later",
+  "links": {
+    "source": "https://github.com/ramiss/tinkerglass-mod-au-comms",
+    "issues": "https://github.com/ramiss/tinkerglass-mod-au-comms/issues",
+    "companions": [{ "label": "free04 for the air unit", "url": "https://www.tinkairunit.org/" }]
+  },
+  "maturity": "alpha",
+  "default": false,
+  "sdk": "^1.10.0",
+  "platforms": { "zv902": "1.0.1600" },
+  "requires": { "core.display": "^1.1.0", "core.menu": "^1.0.0" },
+  "conflicts": { "au_communication": "*" },
+  "images": ["screenshots/cover.png"],
+  "assets": ["assets/*.bmf"],
+  "capabilities": [
+    "answers one extra command on DJI's message bus, in place of nothing: a command DJI's own software already handles is left alone",
+    "lets other mods on the goggles exchange messages with the air unit, through a local socket; the user puts them in an order and can switch each off",
+    "lets other mods on the goggles read the orientation of the air unit's camera, unless the user switches it off",
+    "shows the link state and the air unit's recording file name on Home and on its page",
+    "shows a small card with the air unit's live readings over the picture (it takes no buttons; other mods' overlay cards, such as the bookmark message, wait meanwhile)"
+  ],
+  "build": { "preload": { "src": ["link.c", "f4/*.c"], "libs": ["dl", "m"] }, "bins": { "link_mods": { "src": ["mods_ui.c"], "use": ["ui"] }, "gyro_test": { "src": ["gyro_test.c"], "use": ["ui"], "libs": ["m"] }, "place_card": { "src": ["place.c"], "use": ["ui"], "libs": ["m"] } } },
+  "menu": [{ "label": "AU Comms mods", "subtitle": "Which mods go first when the bandwidth is short", "run": "link_mods", "kind": "app", "page_label": "Priority of the mods", "priority": 300 },
+    { "label": "Camera gyro", "subtitle": "Shows the camera's orientation and how old it is when a mod gets it", "run": "gyro_test", "kind": "app", "page_label": "Camera gyro", "priority": 301 },
+    { "label": "Place the small card", "subtitle": "Shows the card at the bottom of the screen while you move it", "run": "place_card", "kind": "app", "page_label": "Place the small card", "priority": 302 }],
+  "config": {
+    "enabled": { "type": "bool", "label": "Link", "default": true, "help": "Off: the command is not registered. Takes effect at the next start." },
+    "card": { "type": "enum", "label": "Live card", "options": ["Full", "Small", "Off"], "default": "Off", "live": true, "help": "Full: all readings of the air unit. Small: only the data it really sends / what it may send, at the bottom of the screen. The small one needs less data." },
+    "small_x": { "type": "int", "label": "Small card position", "default": 50, "min": 0, "max": 100, "step": 1, "unit": "%", "live": true, "when": { "card": "Small" }, "help": "0: far left, 50: middle, 100: far right. To see the card while you move it, open Place the small card at the top of this page." },
+    "hud_position": { "type": "enum", "label": "Side", "options": ["Left", "Right"], "default": "Left", "live": true, "when": { "card": "Full" } },
+    "share": { "type": "int", "label": "Allowable bandwidth (%)", "default": 3, "min": 0, "max": 25, "step": 1, "live": true, "help": "How much of the video's bandwidth the air unit's mods may use together, and so the most the picture can lose. 1 to 3 for freestyle, 10 or more for calm flying with mods that need it. What that is in kbps depends on the radio: 3% is about 290 kbps in low power mode, up to 3200 kbps at full power. The line at the top of this page shows it live. 0 turns their messages off." },
+    "stats_debug": { "type": "bool", "label": "AU Stats debug", "default": false, "live": true, "help": "Off: AU Stats sends new readings once a second. On: four times a second, for finding faults; that needs about four times the data." },
+    "gyro": { "type": "bool", "label": "Expose Camera Gyro", "default": true, "live": true, "help": "On: mods on the goggles can read the camera's orientation, 1000 times a second. It is only sent while one of them listens, and then takes about 115 kbps, however many listen." },
+    "gyro_always": { "type": "bool", "label": "Keep Camera Gyro running", "default": false, "live": true, "when": { "gyro": true }, "help": "On: it is sent all the time, also while no mod listens, so a mod gets it at once. Off: it starts within about a second when a mod asks." },
+    "race": { "type": "bool", "label": "Enable during Race Mode", "default": false, "live": true, "help": "Off: the air unit sends nothing at all while Race Mode is on. On: messages go on, and use a little of the radio." },
+    "speed_test": { "type": "bool", "label": "Speed test", "default": false, "live": true, "help": "On: one test of a good minute, 10 seconds after the air unit connects. The picture may stutter: only on the bench. The air unit must allow it. Switch it off afterwards, or it runs again at the next start." }
+  },
+  "home": { "glyph": "settings", "idle": "Not loaded", "hint": "Messages from the air unit" },
+  "page": { "status": true }
+}
