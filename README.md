@@ -61,7 +61,7 @@ What a percentage is in kbps depends on the radio: 3 % is about 290 kbps in low 
 Copy [`f4/f4link.h`](f4/f4link.h) into your mod, and [`f4/au_gyro.h`](f4/au_gyro.h) if you want the gyro. In your `mod.json`:
 
 ```plaintext
-"requires": { "ramiss_au_comms": "^0.15.0" }
+"requires": { "ramiss_au_comms": ">=0.15.0 <1.0.0" }
 ```
 
 ```c
